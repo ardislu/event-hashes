@@ -67,10 +67,10 @@ There is a button to delete all lines in the input code block that do *not* cont
 
 ## Testing
 
-Use [this permalink](https://event-hashes.ardis.lu#H4sIAAAAAAAACq2TPW/bMBCGd/6KGyVBhmC5yeLJTToYaIKiDtAhCAKGvDhExKNAUm7Sov+9OJq25NZAl3qx+T738d6Rbhr4KINR0EsfDG0F7pAibIztOyyk1h5DqA/fg6HYXlyWSyGaBu7eewRy3srO/JDRODrN5uj7h9pQrJEGe/+Q8769mIihlwpBkgZ8i14SuiHAK75/d15D9MZadgOQK3J0gIMhMKTxDTWA9Nt5Dfw5IBgh07YG9gEneiKLEgCW6ZRs3QxdNLPOEELn3OtMvqDUeaLEPhvCvxzsDYix/wS0CaT2E3UBolz+WXcjLd5Ki8VYqR5//iOBO3C0oSjyjq9xpoe+M2p6L9dZweJY7/9I3PErWrfD6W2mmR+j6416rMSaT3d8KKZgflzcs3e2Pklqjyy6/TW2F5ewk92Auel6S84jKGctUgws7e2tKRiNq6s9mLPJpjrL2qJcQtWIpqoEnA9ZcPo+RpzjH5hXTWZfpJc2kzC5T5A1NA1kAvPD03iqoamOcst9MlEcX5TZ00qUaeYr5z2q2L2D4ekNbYEczVIQLx1C9EZFsE6jUI6ilyrCJok3TiP8HP9WR/HTLq0pW+Vx4XkgxY8Hbl1c0ZmAUW9P9LO1W97E+KAByqX49RsAL25KfgQAAA==) for testing. The output should be:
+Use [this permalink](https://event-hashes.ardis.lu#H4sIAAAAAAACCq1VTY/bNhA9R79ikJMkaCGs3AQBjB6cZgMYyC6CbIoGMIyAJsde1hIpkCPvukH+ezEkJXsTt73UF0vzOB98M29U1/BWeC2hF85rs8vwgIbgXnd9i7lQyqH31fg/aEPNq9fFPMvqGj4fewRjXSda/Zcgbc1zbz69WlfaUIVm6Fbr5PfHgyb0vZAIwijAJ3LCoB087PH4aJ0CcrrruBqAFJFPexgLAm0UPqECEG53XQH/RghOIKNNBVwHPLMHZFYAwDy8hbJuh5b0VasNQmvt/ko8oFDpRgH7oA3+VEEsIDvlPwOaAIT0Z9YZZMX8x7j3osM70WF+ilSdHv/DgTPwaW0oSxy/wys19K2W5315lyyYT/H+HxNn/ISdPeB5N8Odv5LttfxaZkt++8wv+TlwPRG3dbarnjk1E0Y2trF59RoOoh0wJV3ujHUI0nYdGvJsiuUtjdcKF79F4JqLrMuLWJMXcyjrrC7LDC4fmbF7PJNdwn9hvKwT9lE40SXEn/UTRAV1DQmB63E0NhXU5WRuOE9CJJ/Pi1TTIiui7MQGPPbCCbLOV+D7VhOQ3aPxQVAjG7BBekQ0oBUa0luNzqcazzUYdPoisFpNA3dSy9gWqksYjCYPZS06Oxgq5tkpTJ7aM+2KtCpiwrocq4KyTld9awejhDuOkqpLsI8GHceXkhPEnr+BbSt20+Dx8KcIIec4D8xVXYIOE6ECU3foCRXQ0LfoKxDOiSMo3aHx2iay8ElIAgqrTHTos+jEfYvh93isTovn8cEGMlbNGhS2JHyxWgMachrD487ZoQ/a3RwJ/axZwQzWqzUoQSJLdMCCS/ExAYdarSFy6kP0N6s1SKu4aGkNOSFptU4troCXKXgSxCr4R1nBvwnrxY/CSiwG2hbqTyG5SoWy5TFjsqqRWfDktNlF9hxKe0B3BLEldNCJdmtdhwq06QdKl32vnSdWWdrlKK1R8e6imGcxHl/UkzAEN18Wtx8/3MCv8HKS7Huxx6jTl2OYBWe8D775xtoW0IhNi2oalKWRlr9DFGdzNH+KJaOaetqLI3vyZXSvMQx2FpTqHEpqj/HqXKSx5iqE4e0WmJAEnVWYjX2C+2C8tQrh2+n7NRlvDmEfpdy8V2A7GMkcw52lhblw4GRvntkvxm54dOFMyMU8+55pQ+i2LPd4fDm9f5tWHn/6nkvqe3ZKPcvDQCdufmf/ThvBAtu0Vu5HgZ/t2TgweTH/G27bSalmCAAA) for testing. It covers type aliases, whitespace, comments, nested tuples, arrays, multiple events per line, duplicate signatures, Etherscan annotations, strict mode, and incomplete input. The output should be:
 
-> 15 events found (11 unique)
-> 
+> 27 events found (21 unique)
+>
 > Event | Keccak-256 Hash
 > --- | ---
 > Simple(address,address,uint256) | 0x0c4aa1b50b54ea9174bfce3c438012e4f2bbf93a058dc8d74185ab16d82ba900
@@ -82,8 +82,20 @@ Use [this permalink](https://event-hashes.ardis.lu#H4sIAAAAAAAACq2TPW/bMBCGd/6KG
 > Duplicate() | 0x1b29ea747187d15c571dad327d15bf6195ee4e3da8d688889df1aa967bc932a6
 > IndexTopic(address,address,uint256) | 0xb1228749f1442a6eabefa98b8b54b638ca37671df1d1c10b5e9a8f00e23a7e52
 > ParamComments(address,uint256,uint256) | 0xafe0de50a027183426939f46db89b4603a5cb0653aae50f743d17698b0f1bfa9
+> Whitespace(uint256,address,int256) | 0x07ec2aa6d4b2995567a0a009fc69530d0cc83d460d9b4fa3266eb3f4b03056d5
+> CommentBoundary(address,uint8) | 0x0e8895934587e8e4444c15e281031b73cf678b73d8111d594bab028ad5617b22
+> LineComment(uint256) | 0x2e4289df6bcb2f51289e217594a394e8c6f09407196e778640c5b2d7bbf669aa
+> Nested((uint256,(address,int256[2])[])[],bytes32[3][]) | 0x9387e84908de0ded29712709ef827c317d43d28dd02d6b2ced9c4b3eec7a5506
+> Arrays(uint256[2][],int8[],address[],uint8) | 0x741e9b9bc0c2be1026e63519da753068d3f0b3c41928a936d72dfb98650aaad1
+> First() | 0xafe6c0968358df305be3abefdcb59ec7b9149b1d98724c437cec53ec4464899e
+> Second(uint256) | 0x3c23b65b9c7c76e50799666ccdaac3876fb62ace725b91b19545919d5966bf77
+> AfterString(bool) | 0x815bcc1a8ef24141e71562ce05d3d0a2895ff1862a33bcf5617928f42c5abb86
+> Recovered(address) | 0x5e06a4da1c258ba9bc6142ca9e5b6dfa64e57f7fc4e91a150ba0b3fd301587a0
 > StrictModeEvent1(address) | 0xdc3a255e62df1a4618b1826381a9d4994f73fcfe53923f5adedc7a6c4a2b6852
 > StrictModeEvent2(address) | 0x41a478e2922fd0901233d21296641db526d0774459d7adb8290da705389eb5af
+> Inline(uint256) | 0xc50cd3d41e74e34995aa9e396dbfe53bbbe992370ee96e6ac626928197fb4cbf
+
+Click **Delete all lines that do not contain events**. The event count, order, and hashes should stay the same. Undo should restore the original code.
 
 ## More examples
 
