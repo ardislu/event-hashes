@@ -305,7 +305,6 @@
       clipboard: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
       clear: '<path d="M11 12H3"/><path d="M16 6H3"/><path d="M16 18H3"/><path d="m19 10-4 4"/><path d="m15 10 4 4"/>'
     }
-    const originalEvents = [];
 
     async function textToGzipBase64(text) {
       const stream = new Blob([text]).stream();
@@ -322,18 +321,10 @@
       return text;
     }
 
-    function normalizeEvent(event, strict = false) {
-      // Split the event name and the event topics
-      const eventRegex = strict ?
-        /^(event )(?<name>[a-zA-Z$_][a-zA-Z0-9$_]*) *\((?<topics>.*?)(?!.+\))/ :
-        /^(event )?(?<name>[a-zA-Z$_][a-zA-Z0-9$_]*) *\((?<topics>.*?)(?!.+\))/;
-      const regexResult = eventRegex.exec(event);
-      if (regexResult === null) { return null; }
-      const { name, topics } = regexResult.groups;
-
+    function normalizeEvent(name, params) {
       // Drop parameter names and extraneous whitespace, if there are any. Preserves tuple parentheses.
       // E.g. "(uint abc, uint256, bool test)[]" --> ['(uint', 'uint256', 'bool)[]']
-      const topicArray = topics.split(',').map(topic => {
+      const topicArray = params.split(',').map(topic => {
         const trimmed = topic.trim();
         const trailingParens = trimmed.match(/\)*[\[\]]*$/)[0] ?? '';
         const split = trimmed.split(' ');
@@ -359,44 +350,38 @@
       return `${name}(${types})`;
     }
 
-    function getEvents(code) {
+    function parseEvents(code) {
       // Match quoted strings before interpreting comment markers inside them.
       code = code.replace(/"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/g, ' ');
-      code = code.split('\n').map(line => line.trim()).join('\n');
-      originalEvents.length = 0;
       const events = [];
-      let position = 0;
+      // Accept bare signatures until the first Solidity source declaration.
+      const declarations = /(?:^|(?<=[;{}]))[ \t]*(?:(pragma\s+solidity|(?:abstract\s+)?contract|interface|library)\b|(?:(event)\s+)?([a-zA-Z_$][\w$]*)\s*\()/gm;
       let strict = false;
-      for (let line of code.split('\n')) {
-        const originalLineLength = line.length;
-        position += originalLineLength;
-        if (line === '') {
-          continue;
-        }
-        if (line.substring(0, 15) === 'pragma solidity' || line.substring(0, 8) === 'contract' || line.substring(0, 17) === 'abstract contract') {
+      let match;
+      while ((match = declarations.exec(code)) !== null) {
+        const [, contract, keyword, name] = match;
+        if (contract) {
           strict = true;
           continue;
         }
-        // Basic lookahead for event definitions that span multiple lines
-        if ((line.match(/\(/g)?.length ?? 0) > (line.match(/\)/g)?.length ?? 0)) {
-          const start = code.indexOf(line, position - originalLineLength - 1);
-          const end = code.indexOf(')', start);
-          if (end === -1) { // No closing parenthesis found
-            continue;
-          }
-          const lookaheadLine = code.substring(start, end + 1).replaceAll('\n', '');
-          const normalizedEvent = normalizeEvent(lookaheadLine, strict);
-          if (normalizedEvent !== null) {
-            originalEvents.push(lookaheadLine);
-            events.push(normalizedEvent);
-          }
-          continue;
+        if (strict && !keyword) { continue; }
+
+        const start = declarations.lastIndex;
+        let end = start;
+        let depth = 1;
+        for (; end < code.length; end++) {
+          if (code[end] === '(') { depth++; }
+          if (code[end] === ')') { depth--; }
+          if (depth === 0 || ';{}'.includes(code[end])) { break; }
         }
-        const normalizedEvent = normalizeEvent(line, strict);
-        if (normalizedEvent !== null) {
-          originalEvents.push(line);
-          events.push(normalizedEvent);
-        }
+        declarations.lastIndex = end;
+        if (depth !== 0) { continue; }
+
+        const signature = normalizeEvent(name, code.slice(start, end));
+        if (signature === null) { continue; }
+        const suffix = /^(?:\s*anonymous\b)?(?:\s*;)?/.exec(code.slice(end + 1))[0];
+        const original = code.slice(match.index, end + 1 + suffix.length).trim().replaceAll(/\s+/g, ' ');
+        events.push({ original, signature });
       }
       return events;
     }
@@ -423,7 +408,9 @@
       }
       document.querySelector('#copy-permalink').style.display = 'unset';
 
-      const events = getEvents(textarea.value);
+      const parsed = parseEvents(textarea.value);
+      const events = parsed.map(event => event.signature);
+      const originalEvents = parsed.map(event => event.original);
       const uniqueEvents = Array.from(new Set(events));
       if (events.length === 0) {
         noEventsMessage.style.setProperty('display', 'revert');
@@ -477,6 +464,8 @@
     });
 
     document.querySelector('#clear-code').addEventListener('click', e => {
+      const originalEvents = parseEvents(textarea.value).map(event => event.original);
+      if (!originalEvents.length) { return; }
       textarea.select();
       // Using deprecated function is required to preserve undo/redo behavior
       document.execCommand('insertText', false, originalEvents.join('\n').replaceAll(/\s{2,}/g, ' ')); // .replaceAll flattens multi-line definitions
