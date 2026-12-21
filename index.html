@@ -390,14 +390,6 @@
       return '0x' + keccak256(encoder.encode(signature)).toHex();
     }
 
-    function debounce(fn, wait) {
-      let timeoutId;
-      return () => {
-        clearTimeout(timeoutId);
-        timeoutId = setTimeout(fn, wait);
-      }
-    }
-
     const headers = Array.from(table.tHead.rows[0].cells, cell => cell.textContent);
     let rows = [];
 
@@ -434,7 +426,13 @@
       };
     }
 
-    textarea.addEventListener('input', debounce(render, 250));
+    let edited = false;
+    let timer;
+    textarea.addEventListener('input', () => {
+      edited = true;
+      clearTimeout(timer);
+      timer = setTimeout(render, 250);
+    });
 
     function setupButton(button, action, success) {
       const svg = button.querySelector('svg');
@@ -501,8 +499,6 @@
     }, 'Copied!');
 
     if (location.hash) {
-      let edited = false;
-      textarea.addEventListener('input', () => edited = true, { once: true });
       gzipBase64ToText(location.hash.slice(1)).then(text => {
         if (edited) { return; }
         textarea.value = text;
