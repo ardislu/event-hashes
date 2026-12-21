@@ -393,6 +393,11 @@
       return events;
     }
 
+    function hashEvent(signature) {
+      const bytes = keccak256(encoder.encode(signature));
+      return '0x' + Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    }
+
     function debounce(fn, wait) {
       let timeoutId;
       return () => {
@@ -405,7 +410,7 @@
       noEventsMessage.style.setProperty('display', 'none');
       table.style.setProperty('display', 'none');
       buttonContainer.style.setProperty('display', 'none');
-      tableBody.innerHTML = '';
+      tableBody.replaceChildren();
 
       // Input has been cleared, reset back to default state
       if (textarea.value === '') {
@@ -431,9 +436,9 @@
       }
 
       for (const event of uniqueEvents) {
-        const byteArray = keccak256(encoder.encode(event));
-        const hash = `0x${[...byteArray].map(b => b.toString(16).padStart(2, '0')).join('')}`;
-        tableBody.insertAdjacentHTML('beforeend', `<tr><td>${event}</td><td>${hash}</td></tr>`);
+        const row = tableBody.insertRow();
+        row.insertCell().textContent = event;
+        row.insertCell().textContent = hashEvent(event);
       }
       buttonContainer.querySelector('p').textContent = `${events.length} event${events.length === 1 ? '' : 's'} found${events.length === uniqueEvents.length ? '' : ' (' + uniqueEvents.length + ' unique)'}`;
       table.style.setProperty('display', 'revert');
