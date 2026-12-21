@@ -482,12 +482,14 @@
     }, 'Copied!');
 
     setupButton(document.querySelector('#download-table'), () => {
-      const csv = '"' + table.innerText.replaceAll('"', '""').replaceAll('\t', '","').replaceAll('\n', '"\n"') + '"';
-      const file = new File([csv], `Event_Hashes_${Date.now()}`, { type: 'text/csv' });
+      const csv = [headers, ...rows].map(row =>
+        row.map(value => `"${value.replaceAll('"', '""')}"`).join(',')
+      ).join('\r\n');
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(file);
-      a.download = file.name;
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = `Event_Hashes_${Date.now()}.csv`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }, 'Download started');
 
     setupButton(document.querySelector('#copy-table'), () => {
