@@ -474,7 +474,7 @@
     setupButton(permalinkButton, () => {
       // Start the clipboard write during the click, even while compression is pending.
       const link = textToGzipBase64(textarea.value).then(b64 =>
-        new Blob([`${location.origin}${location.pathname}#${b64}`], { type: 'text/plain' }));
+        `${location.origin}${location.pathname}#${b64}`);
       return navigator.clipboard.write([new ClipboardItem({ 'text/plain': link })]);
     }, 'Copied!');
 
@@ -492,10 +492,7 @@
     setupButton(document.querySelector('#copy-table'), () => {
       const text = [headers, ...rows].map(row => row.join('\t')).join('\n');
       const html = `<style>table{white-space:nowrap;border-collapse:collapse;mso-ascii-theme-font:minor-latin;}th,td{mso-border-alt:solid windowtext .5pt;}thead{background:#E8E8E8;}</style>${table.outerHTML}`;
-      return navigator.clipboard.write([new ClipboardItem({
-        'text/plain': new Blob([text], { type: 'text/plain' }),
-        'text/html': new Blob([html], { type: 'text/html' })
-      })]);
+      return navigator.clipboard.write([new ClipboardItem({ 'text/plain': text, 'text/html': html })]);
     }, 'Copied!');
 
     if (location.hash) {
