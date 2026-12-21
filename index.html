@@ -321,32 +321,39 @@
       return text;
     }
 
+    const typeAliases = new Map([
+      ['uint', 'uint256'], ['int', 'int256'], ['contract', 'address'], ['enum', 'uint8']
+    ]);
+
     function normalizeEvent(name, params) {
-      // Drop parameter names and extraneous whitespace, if there are any. Preserves tuple parentheses.
-      // E.g. "(uint abc, uint256, bool test)[]" --> ['(uint', 'uint256', 'bool)[]']
-      const topicArray = params.split(',').map(topic => {
-        const trimmed = topic.trim();
-        const trailingParens = trimmed.match(/\)*[\[\]]*$/)[0] ?? '';
-        const split = trimmed.split(' ');
-        if (/index_topic_(1|2|3)/.test(split[0])) { // Nonstandard "index_topic_*" is injected by Etherscan, e.g. "index_topic_1 address from"
-          split.shift();
+      // Only the first identifier in each parameter is a type. Keep tuple and array boundaries.
+      let types = '';
+      let expectType = true;
+      for (const token of params.match(/[a-zA-Z_$][\w$]*(?:\.[\w$]+)*|\[\s*\d*\s*\]|\S/g) ?? []) {
+        if (token === '(') {
+          if (!expectType) { return null; }
+          types += token;
         }
-        return `${split[0]}${split.length > 1 ? trailingParens : ''}`;
-      });
-
-      // Convert types from Solidity to ABI (e.g., 'uint' --> 'uint256')
-      // Reference: https://docs.soliditylang.org/en/latest/abi-spec.html#types
-      for (const [index, topic] of topicArray.entries()) {
-        if (/int[1-9]/.test(topic) || /uint[1-9]/.test(topic)) {
-          continue;
+        else if (token === ',') {
+          if (expectType) { return null; }
+          types += token;
+          expectType = true;
         }
-        topicArray[index] = topic
-          .replace('int', 'int256') // Includes uint --> uint256
-          .replace('contract', 'address')
-          .replace('enum', 'uint8');
+        else if (token === ')' || (token.startsWith('[') && token.endsWith(']'))) {
+          if (expectType) { return null; }
+          types += token.replaceAll(/\s/g, '');
+        }
+        else if (/^[a-zA-Z_$]/.test(token)) {
+          // Etherscan sometimes prefixes indexed parameters with index_topic_1, etc.
+          if (!expectType || /^index_topic_[123]$/.test(token)) { continue; }
+          types += typeAliases.get(token) ?? token;
+          expectType = false;
+        }
+        else {
+          return null;
+        }
       }
-
-      const types = topicArray.join(',');
+      if (expectType && params.trim()) { return null; }
       return `${name}(${types})`;
     }
 
