@@ -40,7 +40,7 @@
       --bg-color: light-dark(hsl(216deg 50% 95%), hsl(216deg 40% 20%));
       --font-color: light-dark(hsl(216deg 50% 5%), hsl(216deg 50% 90%));
       --accent-color: light-dark(hsl(216deg 50% 40%), hsl(216deg 70% 80%));
-      --accent-hover-color: light-dark(hsl(216deg 50% 50%), hsl(216deg 50% 50%));
+      --accent-hover-color: hsl(216deg 50% 50%);
       --border-color: light-dark(hsl(216deg 50% 80%), hsl(216deg 50% 30%));
       --row-hover-color: light-dark(hsl(222deg 50% 90%), hsl(222deg 40% 30%));
     }
@@ -60,8 +60,7 @@
 
     header,
     footer {
-      margin-block: 36px;
-      margin-inline: 8px;
+      margin: 36px 8px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -84,7 +83,7 @@
     }
 
     .label-container,
-    .button-container {
+    .button-container:not([hidden]) {
       display: flex;
       align-items: center;
     }
@@ -160,13 +159,9 @@
     }
 
     .table-container {
-      inline-size: min(100cqi - 16px);
+      inline-size: calc(100cqi - 16px);
       align-self: center;
       overflow: auto;
-    }
-
-    .button-container {
-      justify-content: center;
     }
 
     .button-container p {
@@ -204,7 +199,6 @@
     a:hover,
     a:focus {
       text-decoration: 2px underline var(--accent-color);
-      text-decoration-line: underline;
     }
 
     abbr {
@@ -219,10 +213,6 @@
       abbr:hover {
         cursor: help;
       }
-    }
-
-    [hidden] {
-      display: none;
     }
   </style>
 </head>
