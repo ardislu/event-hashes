@@ -319,8 +319,7 @@
       const buffer = Uint8Array.fromBase64(b64);
       const stream = new Blob([buffer]).stream();
       const decompressed = stream.pipeThrough(new DecompressionStream('gzip'));
-      const text = await new Response(decompressed).text();
-      return text;
+      return new Response(decompressed).text();
     }
 
     const typeAliases = new Map([
@@ -495,9 +494,18 @@
       debounceButton(e.target, 'copyTable');
     });
 
-    if (location.hash !== '') {
-      gzipBase64ToText(location.hash.substring(1)).then(text => textarea.value = text);
-      textarea.dispatchEvent(new Event('input'));
+    if (location.hash) {
+      let edited = false;
+      textarea.addEventListener('input', () => edited = true, { once: true });
+      gzipBase64ToText(location.hash.slice(1)).then(text => {
+        if (edited) { return; }
+        textarea.value = text;
+        render();
+      }, () => {
+        if (edited) { return; }
+        noEventsMessage.textContent = 'Could not read this permalink.';
+        noEventsMessage.hidden = false;
+      });
     }
 
     addEventListener('keyup', e => {
