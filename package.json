@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "cf deploy public"
+  },
+  "devDependencies": {
+    "cf": "1.4.0"
+  }
+}
