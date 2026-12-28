@@ -2,9 +2,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "deploy": "cf deploy public"
+    "build": "node build.js",
+    "deploy": "npm run build && cf deploy public"
   },
   "devDependencies": {
-    "cf": "1.4.0"
+    "cf": "1.4.0",
+    "esbuild": "0.28.2"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.5.0"
   }
 }
